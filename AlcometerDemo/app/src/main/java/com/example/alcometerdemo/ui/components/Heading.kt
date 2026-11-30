@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun Heading(title: String) {
+fun Heading(modifier: Modifier = Modifier, title: String) {
     Text (
         text = title,
         fontSize = 24.sp,
