@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Week5Assignment_BMI_MV</string>
+    <string name="your_bmi_is_s">Your bmi is %s</string>
+    <string name="height">Height (m)</string>
+    <string name="weight">Weight (kg)</string>
+    <string name="bmi_calculator">Bmi calculator</string>
+</resources>
