@@ -1,5 +1,6 @@
 package com.example.shoppingcartexcersise
 
+import android.R
 import android.graphics.Paint
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -11,13 +12,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,8 +51,11 @@ class MainActivity : ComponentActivity() {
 fun ShoppingCartScreen(
     modifier: Modifier = Modifier
 ){
-    var coffeeCount by remember { mutableIntStateOf(0)}
-    var milkCount by remember { mutableIntStateOf(0)}
+    var deliveryPrice by rememberSaveable { mutableDoubleStateOf(0.0) }
+    var coffeeCount by rememberSaveable { mutableIntStateOf(0)}
+    var milkCount by rememberSaveable { mutableIntStateOf(0)}
+    val subTotal = coffeeCount * 5.0 + milkCount * 1.5
+    var totalPrice by remember { mutableDoubleStateOf(0.0)}
     Column(
         modifier = modifier.padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -65,7 +74,81 @@ fun ShoppingCartScreen(
             onMilkCountChange = { newCount ->
                 milkCount = newCount
             })
-        Text("Ostoskorin välisumma")
+        Text("Ostoskorin välisumma %.2f €".format(subTotal))
+
+        DeliverySelector (onDeliveryPriceChange = { newPrice ->
+            deliveryPrice = newPrice
+            }
+        )
+        Text("Toimitus: %.2f €".format(deliveryPrice))
+        Button(
+            onClick = {
+                coffeeCount = 0
+                milkCount = 0
+            },
+
+        ) {
+            Text("Tyhjennä ostoskori")
+        }
+        CalculateTotal(
+            subTotal = subTotal,
+            deliveryPrice = deliveryPrice,
+            onResultChange = { newResult ->
+                totalPrice = newResult
+            }
+        )
+        Text(
+            text = "Loppusumma: %.2f €".format(totalPrice),
+            style = MaterialTheme.typography.titleLarge
+        )
+    }
+}
+@Composable
+fun CalculateTotal(subTotal: Double, deliveryPrice: Double, onResultChange: (Double) -> Unit){
+    Button(
+        onClick = {
+            val result = subTotal + deliveryPrice
+            onResultChange(result)
+        }
+    ) {
+        Text("Laske loppusumma")
+    }
+}
+@Composable
+fun DeliverySelector( onDeliveryPriceChange: (Double) -> Unit){
+    var expanded by remember {mutableStateOf(false)}
+    var selectedText by remember {mutableStateOf("Nouto")}
+    val deliveryOptions = listOf("Nouto", "Normaali toimitus", "Pikatoimitus")
+    Column(
+    ) {
+        Button(
+            onClick = { expanded = true }
+        ) {
+            Text(selectedText)
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            deliveryOptions.forEach { option ->
+                DropdownMenuItem(
+                    text = {
+                        Text(option)
+                    },
+                    onClick = {
+                        val price = when (option){
+                            "Nouto" -> 0.0
+                            "Normaali toimitus" -> 4.9
+                            "Pikatoimitus" -> 9.9
+                            else -> 0.0
+                        }
+                        onDeliveryPriceChange(price)
+                        selectedText = option
+                        expanded = false
+                    }
+                )
+            }
+        }
     }
 }
 
@@ -82,6 +165,13 @@ fun CoffeeItem(coffeeCount: Int, onCoffeeCountChange: (Int) -> Unit){
         }){
             Text("+")
         }
+        Button(onClick = {
+            onCoffeeCountChange(coffeeCount - 1)
+        },
+            enabled = coffeeCount > 0
+        ){
+            Text("-")
+        }
     }
 }
 
@@ -94,9 +184,16 @@ fun MilkItem(milkCount: Int, onMilkCountChange: (Int) -> Unit){
         Text("Milk 1,50€")
         Text("Määrä: $milkCount")
         Button(onClick = {
-            onMilkCountChange(milkCount +1)
+            onMilkCountChange(milkCount + 1)
         }){
             Text("+")
+        }
+        Button(onClick = {
+            onMilkCountChange(milkCount - 1)
+        },
+        enabled = milkCount > 0
+        ){
+            Text("-")
         }
     }
 }
