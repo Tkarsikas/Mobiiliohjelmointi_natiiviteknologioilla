@@ -1,0 +1,166 @@
+package com.example.shoppingcartexcersise.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import com.example.shoppingcartexcersise.CalculateTotal
+import com.example.shoppingcartexcersise.ui.components.CoffeeItem
+import com.example.shoppingcartexcersise.ui.components.DeliverySelector
+import com.example.shoppingcartexcersise.ui.components.MilkItem
+import com.example.shoppingcartexcersise.viewModel.ShoppingCardViewModel
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ShoppingCartScreen(
+    navController: NavController,
+    modifier: Modifier = Modifier,
+    cartViewModel: ShoppingCardViewModel = viewModel()
+) {
+    var deliveryPrice by rememberSaveable { mutableDoubleStateOf(0.0) }
+    var coffeeCount by rememberSaveable { mutableIntStateOf(0) }
+    var milkCount by rememberSaveable { mutableIntStateOf(0) }
+    val subTotal = coffeeCount * 5.0 + milkCount * 1.5
+    var totalPrice by rememberSaveable { mutableDoubleStateOf(0.0) }
+    var expanded by remember {mutableStateOf(false)}
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                navigationIcon = {
+                    IconButton(
+                        onClick = {
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Menu,
+                            contentDescription = "Open menu"
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(
+                        onClick = { expanded = !expanded}
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.MoreVert,
+                            contentDescription = "Open submenu"
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = {expanded = false}
+                    ) {
+                        DropdownMenuItem(
+                            text = {Text("Ostoskori")},
+                            onClick = {
+                                expanded = false
+                                navController.navigate(
+                                    "cart/$coffeeCount/$milkCount/$totalPrice"
+                                )
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text("Info")
+                            },
+                            onClick = {
+                                expanded = false
+                                navController.navigate("info")
+                            }
+                        )
+                    }
+                },
+                title = {
+                    Text("Ostoksilla")
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.primary
+                )
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "Ostoskori",
+                style = MaterialTheme.typography.headlineLarge
+            )
+            CoffeeItem(
+                coffeeCount = coffeeCount,
+                onCoffeeCountChange = { newCount ->
+                    coffeeCount = newCount
+                })
+            MilkItem(
+                milkCount = milkCount,
+                onMilkCountChange = { newCount ->
+                    milkCount = newCount
+                })
+            Text("Ostoskorin välisumma %.2f €".format(subTotal))
+
+            DeliverySelector(onDeliveryPriceChange = { newPrice ->
+                deliveryPrice = newPrice
+            }
+            )
+            Text("Toimitus: %.2f €".format(deliveryPrice))
+            Button(
+                onClick = {
+                    coffeeCount = 0
+                    milkCount = 0
+                },
+
+                ) {
+                Text("Tyhjennä ostoskori")
+            }
+            CalculateTotal(
+                subTotal = subTotal,
+                deliveryPrice = deliveryPrice,
+                onResultChange = { newResult ->
+                    totalPrice = newResult
+                }
+            )
+            Text(
+                text = "Loppusumma: %.2f €".format(totalPrice),
+                style = MaterialTheme.typography.titleLarge
+            )
+            Button(
+                onClick = { navController.navigate("cart/$coffeeCount/$milkCount/$totalPrice") }
+            ) {
+                Text("Katso ostoskoria")
+            }
+        }
+    }
+}

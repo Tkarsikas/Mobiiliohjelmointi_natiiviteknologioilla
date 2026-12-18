@@ -1,0 +1,32 @@
+package com.example.shoppingcartexcersise.ui.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun CoffeeItem(coffeeCount: Int, onCoffeeCountChange: (Int) -> Unit){
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ){
+        Text("Kahvi 5,00€")
+        Text("Määrä: $coffeeCount")
+        Button(onClick = {
+            onCoffeeCountChange(coffeeCount + 1)
+        }){
+            Text("+")
+        }
+        Button(onClick = {
+            onCoffeeCountChange(coffeeCount - 1)
+        },
+            enabled = coffeeCount > 0
+        ){
+            Text("-")
+        }
+    }
+}
