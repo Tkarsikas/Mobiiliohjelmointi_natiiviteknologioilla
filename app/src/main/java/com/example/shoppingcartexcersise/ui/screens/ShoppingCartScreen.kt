@@ -4,10 +4,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -18,6 +21,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.shoppingcartexcersise.CalculateTotal
+import com.example.shoppingcartexcersise.ProductCard
 import com.example.shoppingcartexcersise.ui.components.CoffeeItem
 import com.example.shoppingcartexcersise.ui.components.DeliverySelector
 import com.example.shoppingcartexcersise.ui.components.MilkItem
@@ -177,11 +182,51 @@ fun ShoppingCartScreen(
             Button(
                 onClick = {
                     cartViewModel.loadProducts()
-                }
+                },
+                enabled = !cartViewModel.isLoading
             ) {
                 Text("Load products")
             }
-            Text(cartViewModel.productInfo)
+
+            //Text(cartViewModel.productInfo)
+            Text("Products: ${cartViewModel.products.size}")
+
+            if(cartViewModel.errorMessage != null){
+                Text(
+                    text = cartViewModel.errorMessage ?: "",
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+
+            if(cartViewModel.isLoading ) {
+                CircularProgressIndicator()
+            }else if (cartViewModel.products.isEmpty()){
+                Text("No results")
+            }
+            else {
+
+                PullToRefreshBox(
+                    isRefreshing = cartViewModel.isLoading,
+                    onRefresh = {
+                        cartViewModel.loadProducts()
+                    },
+                    modifier = Modifier.weight(1f, fill = false)
+                ) {
+
+                    /*cartViewModel.products.forEach { product ->
+                Text("${product.title}: ${product.price}")
+            }*/
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(cartViewModel.products) { product ->
+                            ProductCard(product = product)
+                            //Text("${product.title}: ${product.price}")
+                        }
+                    }
+                }
+            }
         }
     }
 }

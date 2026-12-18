@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -17,6 +18,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -46,6 +48,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.shoppingcartexcersise.model.Product
 import com.example.shoppingcartexcersise.ui.ShoppingCartApp
 import com.example.shoppingcartexcersise.ui.screens.CartScreen
 import com.example.shoppingcartexcersise.ui.screens.InfoScreen
@@ -67,7 +70,22 @@ class MainActivity : ComponentActivity() {
     }
 //}
 
-
+@Composable
+fun ProductCard(
+    product: Product,
+    modifier: Modifier = Modifier
+){
+    Card(
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(product.title)
+            Text("Price: ${product.price}")
+        }
+    }
+}
 @Composable
 fun CalculateTotal(
     //subTotal: Double, deliveryPrice: Double, onResultChange: (Double) -> Unit

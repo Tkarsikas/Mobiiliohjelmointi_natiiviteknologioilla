@@ -6,13 +6,21 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.shoppingcartexcersise.model.Product
+import com.example.shoppingcartexcersise.model.ProductModel
 import com.example.shoppingcartexcersise.model.ShoppingCartModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 class ShoppingCartViewModel: ViewModel() {
 
-    var productInfo by mutableStateOf("No product data")
+
+    var isLoading by mutableStateOf(false)
+        private set
+    var errorMessage by mutableStateOf<String?>(null)
+    private val productModel = ProductModel()
+    var products by mutableStateOf<List<Product>>(emptyList())
         private set
     val model = ShoppingCartModel()
     var coffeeCount by mutableStateOf(0)
@@ -46,9 +54,21 @@ class ShoppingCartViewModel: ViewModel() {
         private set
 
     fun loadProducts() {
+
+        if(isLoading) return
         viewModelScope.launch {
-            delay(3000)
-            productInfo = "Products loaded"
+            isLoading = true
+            errorMessage = null
+            try {
+            products = productModel.getProducts()
+            }catch(e: CancellationException){
+                throw e
+            }catch (e: Exception){
+                errorMessage = "Loading products failed"
+            }finally {
+                isLoading = false
+            }
+            //productInfo = productModel.getProducts()
         }
     }
     fun changeCoffeeCount(newCount: Int){
