@@ -31,11 +31,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import com.example.shoppingcartexcersise.CalculateTotal
-import com.example.shoppingcartexcersise.ProductCard
+import com.example.shoppingcartexcersise.ui.components.CalculateTotal
 import com.example.shoppingcartexcersise.ui.components.CoffeeItem
 import com.example.shoppingcartexcersise.ui.components.DeliverySelector
 import com.example.shoppingcartexcersise.ui.components.MilkItem
+import com.example.shoppingcartexcersise.ui.components.ProductCard
 import com.example.shoppingcartexcersise.viewModel.ShoppingCartViewModel
 
 

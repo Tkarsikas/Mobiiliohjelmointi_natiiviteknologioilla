@@ -70,35 +70,6 @@ class MainActivity : ComponentActivity() {
     }
 //}
 
-@Composable
-fun ProductCard(
-    product: Product,
-    modifier: Modifier = Modifier
-){
-    Card(
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Text(product.title)
-            Text("Price: ${product.price}")
-        }
-    }
-}
-@Composable
-fun CalculateTotal(
-    //subTotal: Double, deliveryPrice: Double, onResultChange: (Double) -> Unit
-    onCalculate: () -> Unit
-){
-    Button(
-        onClick = {
-            onCalculate()
-        }
-    ) {
-        Text("Laske loppusumma")
-    }
-}
 
 
 
