@@ -11,12 +11,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
@@ -29,6 +39,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.shoppingcartexcersise.ui.theme.ShoppingCartExcersiseTheme
 
 class MainActivity : ComponentActivity() {
@@ -37,72 +54,299 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ShoppingCartExcersiseTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    ShoppingCartScreen(
-                        modifier = Modifier.padding(innerPadding)
+ //               Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                    ShoppingCartApp(
+                        modifier = Modifier.fillMaxSize()
                     )
                 }
             }
         }
     }
-}
+//}
 
 @Composable
-fun ShoppingCartScreen(
-    modifier: Modifier = Modifier
-){
-    var deliveryPrice by rememberSaveable { mutableDoubleStateOf(0.0) }
-    var coffeeCount by rememberSaveable { mutableIntStateOf(0)}
-    var milkCount by rememberSaveable { mutableIntStateOf(0)}
-    val subTotal = coffeeCount * 5.0 + milkCount * 1.5
-    var totalPrice by remember { mutableDoubleStateOf(0.0)}
-    Column(
-        modifier = modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Text(
-            text = "Ostoskori",
-            style = MaterialTheme.typography.headlineLarge
-        )
-        CoffeeItem(
-            coffeeCount = coffeeCount,
-            onCoffeeCountChange = { newCount ->
-                coffeeCount = newCount
-            })
-        MilkItem(
-            milkCount = milkCount,
-            onMilkCountChange = { newCount ->
-                milkCount = newCount
-            })
-        Text("Ostoskorin välisumma %.2f €".format(subTotal))
+fun ShoppingCartApp(modifier: Modifier){
+    val navController = rememberNavController()
 
-        DeliverySelector (onDeliveryPriceChange = { newPrice ->
-            deliveryPrice = newPrice
-            }
-        )
-        Text("Toimitus: %.2f €".format(deliveryPrice))
-        Button(
-            onClick = {
-                coffeeCount = 0
-                milkCount = 0
-            },
-
-        ) {
-            Text("Tyhjennä ostoskori")
+    NavHost(
+        navController = navController,
+        startDestination = "home"
+    ){
+        composable(route = "home"){
+            ShoppingCartScreen(
+                navController = navController,
+                modifier = modifier
+            )
         }
-        CalculateTotal(
-            subTotal = subTotal,
-            deliveryPrice = deliveryPrice,
-            onResultChange = { newResult ->
-                totalPrice = newResult
-            }
-        )
-        Text(
-            text = "Loppusumma: %.2f €".format(totalPrice),
-            style = MaterialTheme.typography.titleLarge
-        )
+        composable(route = "info"){
+            InfoScreen(
+                navController = navController,
+                modifier = modifier
+            )
+        }
+        composable(
+            route = "cart/{coffeeCount}/{milkCount}/{totalPrice}",
+            arguments = listOf(
+                navArgument("coffeeCount"){
+                    type = NavType.IntType
+                },
+                navArgument("milkCount"){
+                    type = NavType.IntType
+                },
+                navArgument("totalPrice"){
+                    type = NavType.FloatType
+                }
+            )
+        ){
+            backStackEntry: NavBackStackEntry ->
+                val coffeeCount: Int =
+                    backStackEntry.arguments?.getInt("coffeeCount") ?: 0
+                val milkCount: Int =
+                    backStackEntry.arguments?.getInt("milkCount") ?: 0
+                val totalPrice: Float =
+                    backStackEntry.arguments?.getFloat("totalPrice") ?: 0f
+            CartScreen(
+                navController = navController,
+                modifier = modifier,
+                coffeeCount = coffeeCount,
+                milkCount = milkCount,
+                totalPrice = totalPrice
+            )
+        }
     }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun InfoScreen(navController: NavController, modifier: Modifier){
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                navigationIcon = {
+                    IconButton(
+                        onClick = {
+                            navController.navigateUp()
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
+                        )
+                    }
+                },
+                title = {
+                    Text("Info")
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.primary
+                )
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+            .fillMaxSize()
+            .padding(innerPadding)
+            .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Info")
+            Text("Versio 1.0")
+            Text("Tämä sovellus demonstroi navigaatiota")
+        }
+    }
+}
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CartScreen(navController: NavController, modifier: Modifier,
+               coffeeCount: Int, milkCount: Int, totalPrice: Float) {
+
+    val totalItems: Int = coffeeCount + milkCount
+    val coffeePrice: Double = coffeeCount * 5.0
+    val milkPrice: Double = milkCount * 1.5
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                navigationIcon = {
+                    IconButton(
+                        onClick = {
+                            navController.navigateUp()
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back"
+                        )
+                    }
+                },
+                title = {
+                    Text("Ostoskori")
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.primary
+                )
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("Ostoskori")
+            Button(
+                onClick = {
+                    navController.navigate("home")
+                }
+            ) {
+                Text("Return to home")
+            }
+            Button(
+                onClick = {
+                    navController.popBackStack()
+                }
+            ) {
+                Text("Pop back stack")
+            }
+            Text("Coffee count: $coffeeCount ")
+            Text("Milk count: $milkCount ")
+            Text("Total price: $totalPrice €")
+        }
+    }
+}
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ShoppingCartScreen(
+    navController: NavController,
+    modifier: Modifier = Modifier
+) {
+    var deliveryPrice by rememberSaveable { mutableDoubleStateOf(0.0) }
+    var coffeeCount by rememberSaveable { mutableIntStateOf(0) }
+    var milkCount by rememberSaveable { mutableIntStateOf(0) }
+    val subTotal = coffeeCount * 5.0 + milkCount * 1.5
+    var totalPrice by rememberSaveable { mutableDoubleStateOf(0.0) }
+    var expanded by remember {mutableStateOf(false)}
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                navigationIcon = {
+                    IconButton(
+                        onClick = {
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Menu,
+                            contentDescription = "Open menu"
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(
+                        onClick = { expanded = !expanded}
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.MoreVert,
+                            contentDescription = "Open submenu"
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = {expanded = false}
+                    ) {
+                        DropdownMenuItem(
+                            text = {Text("Ostoskori")},
+                            onClick = {
+                                expanded = false
+                                navController.navigate(
+                                    "cart/$coffeeCount/$milkCount/$totalPrice"
+                                )
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = {
+                                Text("Info")
+                            },
+                            onClick = {
+                                expanded = false
+                                navController.navigate("info")
+                            }
+                        )
+                    }
+                },
+                title = {
+                    Text("Ostoksilla")
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    titleContentColor = MaterialTheme.colorScheme.primary
+                )
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "Ostoskori",
+                style = MaterialTheme.typography.headlineLarge
+            )
+            CoffeeItem(
+                coffeeCount = coffeeCount,
+                onCoffeeCountChange = { newCount ->
+                    coffeeCount = newCount
+                })
+            MilkItem(
+                milkCount = milkCount,
+                onMilkCountChange = { newCount ->
+                    milkCount = newCount
+                })
+            Text("Ostoskorin välisumma %.2f €".format(subTotal))
+
+            DeliverySelector(onDeliveryPriceChange = { newPrice ->
+                deliveryPrice = newPrice
+            }
+            )
+            Text("Toimitus: %.2f €".format(deliveryPrice))
+            Button(
+                onClick = {
+                    coffeeCount = 0
+                    milkCount = 0
+                },
+
+                ) {
+                Text("Tyhjennä ostoskori")
+            }
+            CalculateTotal(
+                subTotal = subTotal,
+                deliveryPrice = deliveryPrice,
+                onResultChange = { newResult ->
+                    totalPrice = newResult
+                }
+            )
+            Text(
+                text = "Loppusumma: %.2f €".format(totalPrice),
+                style = MaterialTheme.typography.titleLarge
+            )
+            Button(
+                onClick = { navController.navigate("cart/$coffeeCount/$milkCount/$totalPrice") }
+            ) {
+                Text("Katso ostoskoria")
+            }
+        }
+    }
+}
+
+
 @Composable
 fun CalculateTotal(subTotal: Double, deliveryPrice: Double, onResultChange: (Double) -> Unit){
     Button(
