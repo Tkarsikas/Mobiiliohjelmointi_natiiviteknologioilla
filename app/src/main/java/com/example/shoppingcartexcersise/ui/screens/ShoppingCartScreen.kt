@@ -44,9 +44,13 @@ fun ShoppingCartScreen(
     modifier: Modifier = Modifier,
     cartViewModel: ShoppingCardViewModel = viewModel()
 ) {
-    var deliveryPrice by rememberSaveable { mutableDoubleStateOf(0.0) }
-    var coffeeCount by rememberSaveable { mutableIntStateOf(0) }
-    var milkCount by rememberSaveable { mutableIntStateOf(0) }
+    val deliveryPrice = cartViewModel.deliveryPrice
+    val coffeeCount = cartViewModel.coffeeCount
+    val milkCount = cartViewModel.milkCount
+    //val totalPrice = cartViewModel.totalPrice
+    //var deliveryPrice by rememberSaveable { mutableDoubleStateOf(0.0) }
+    //var coffeeCount by rememberSaveable { mutableIntStateOf(0) }
+    //var milkCount by rememberSaveable { mutableIntStateOf(0) }
     val subTotal = coffeeCount * 5.0 + milkCount * 1.5
     var totalPrice by rememberSaveable { mutableDoubleStateOf(0.0) }
     var expanded by remember {mutableStateOf(false)}
@@ -122,24 +126,23 @@ fun ShoppingCartScreen(
             CoffeeItem(
                 coffeeCount = coffeeCount,
                 onCoffeeCountChange = { newCount ->
-                    coffeeCount = newCount
+                    cartViewModel.changeCoffeeCount(newCount)
                 })
             MilkItem(
                 milkCount = milkCount,
                 onMilkCountChange = { newCount ->
-                    milkCount = newCount
+                    cartViewModel.changeMilkCount(newCount)
                 })
             Text("Ostoskorin välisumma %.2f €".format(subTotal))
 
             DeliverySelector(onDeliveryPriceChange = { newPrice ->
-                deliveryPrice = newPrice
+                cartViewModel.changeDeliveryPrice(newPrice)
             }
             )
-            Text("Toimitus: %.2f €".format(deliveryPrice))
+            Text("Toimitus: %.2f €".format(cartViewModel.deliveryPrice))
             Button(
                 onClick = {
-                    coffeeCount = 0
-                    milkCount = 0
+                    cartViewModel.clearCart()
                 },
 
                 ) {
