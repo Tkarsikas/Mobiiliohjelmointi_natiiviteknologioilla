@@ -9,12 +9,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun MilkItem(milkCount: Int, onMilkCountChange: (Int) -> Unit){
+fun MilkItem(price: Double,milkCount: Int, onMilkCountChange: (Int) -> Unit){
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ){
-        Text("Milk 1,50€")
+        Text("Kahvi %.2f".format(price)+"€")
         Text("Määrä: $milkCount")
         Button(onClick = {
             onMilkCountChange(milkCount + 1)

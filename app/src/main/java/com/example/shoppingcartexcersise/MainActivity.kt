@@ -69,11 +69,13 @@ class MainActivity : ComponentActivity() {
 
 
 @Composable
-fun CalculateTotal(subTotal: Double, deliveryPrice: Double, onResultChange: (Double) -> Unit){
+fun CalculateTotal(
+    //subTotal: Double, deliveryPrice: Double, onResultChange: (Double) -> Unit
+    onCalculate: () -> Unit
+){
     Button(
         onClick = {
-            val result = subTotal + deliveryPrice
-            onResultChange(result)
+            onCalculate()
         }
     ) {
         Text("Laske loppusumma")

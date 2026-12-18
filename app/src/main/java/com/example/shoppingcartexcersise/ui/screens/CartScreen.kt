@@ -19,15 +19,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.example.shoppingcartexcersise.ui.components.CoffeeItem
+import com.example.shoppingcartexcersise.viewModel.ShoppingCartViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CartScreen(navController: NavController, modifier: Modifier,
-               coffeeCount: Int, milkCount: Int, totalPrice: Float) {
+               //coffeeCount: Int, milkCount: Int, totalPrice: Float
+                cartViewModel: ShoppingCartViewModel
+               ) {
 
-    val totalItems: Int = coffeeCount + milkCount
-    val coffeePrice: Double = coffeeCount * 5.0
-    val milkPrice: Double = milkCount * 1.5
+    //val totalItems: Int = coffeeCount + milkCount
+    //val coffeePrice: Double = coffeeCount * 5.0
+    //val milkPrice: Double = milkCount * 1.5
+    val coffeeCount = cartViewModel.coffeeCount
+    val milkCount = cartViewModel.milkCount
+    val totalPrice = cartViewModel.totalPrice
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -77,6 +84,13 @@ fun CartScreen(navController: NavController, modifier: Modifier,
                 Text("Pop back stack")
             }
             Text("Coffee count: $coffeeCount ")
+            CoffeeItem(
+            price = cartViewModel.coffeePrice,
+                coffeeCount = coffeeCount,
+                onCoffeeCountChange = {newCount ->
+                    cartViewModel.changeMilkCount(newCount)
+                }
+            )
             Text("Milk count: $milkCount ")
             Text("Total price: $totalPrice €")
         }

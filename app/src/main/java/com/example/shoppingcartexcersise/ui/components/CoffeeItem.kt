@@ -9,12 +9,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun CoffeeItem(coffeeCount: Int, onCoffeeCountChange: (Int) -> Unit){
+fun CoffeeItem(price: Double,coffeeCount: Int, onCoffeeCountChange: (Int) -> Unit){
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ){
-        Text("Kahvi 5,00€")
+        Text("Kahvi %.2f".format(price)+"€")
         Text("Määrä: $coffeeCount")
         Button(onClick = {
             onCoffeeCountChange(coffeeCount + 1)

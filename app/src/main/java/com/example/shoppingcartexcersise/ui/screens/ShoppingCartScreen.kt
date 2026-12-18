@@ -20,11 +20,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -34,7 +31,7 @@ import com.example.shoppingcartexcersise.CalculateTotal
 import com.example.shoppingcartexcersise.ui.components.CoffeeItem
 import com.example.shoppingcartexcersise.ui.components.DeliverySelector
 import com.example.shoppingcartexcersise.ui.components.MilkItem
-import com.example.shoppingcartexcersise.viewModel.ShoppingCardViewModel
+import com.example.shoppingcartexcersise.viewModel.ShoppingCartViewModel
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -42,18 +39,21 @@ import com.example.shoppingcartexcersise.viewModel.ShoppingCardViewModel
 fun ShoppingCartScreen(
     navController: NavController,
     modifier: Modifier = Modifier,
-    cartViewModel: ShoppingCardViewModel = viewModel()
+    cartViewModel: ShoppingCartViewModel
 ) {
-    val deliveryPrice = cartViewModel.deliveryPrice
-    val coffeeCount = cartViewModel.coffeeCount
-    val milkCount = cartViewModel.milkCount
     //val totalPrice = cartViewModel.totalPrice
     //var deliveryPrice by rememberSaveable { mutableDoubleStateOf(0.0) }
     //var coffeeCount by rememberSaveable { mutableIntStateOf(0) }
     //var milkCount by rememberSaveable { mutableIntStateOf(0) }
-    val subTotal = coffeeCount * 5.0 + milkCount * 1.5
-    var totalPrice by rememberSaveable { mutableDoubleStateOf(0.0) }
+    //val subTotal = coffeeCount * 5.0 + milkCount * 1.5
+    val deliveryPrice = cartViewModel.deliveryPrice
+    val coffeeCount = cartViewModel.coffeeCount
+    val milkCount = cartViewModel.milkCount
+    val subTotal = cartViewModel.subTotal
+    val totalPrice = cartViewModel.totalPrice
     var expanded by remember {mutableStateOf(false)}
+    val milkPrice = cartViewModel.milkPrice
+    val coffeePrice = cartViewModel.coffeePrice
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -87,7 +87,8 @@ fun ShoppingCartScreen(
                             onClick = {
                                 expanded = false
                                 navController.navigate(
-                                    "cart/$coffeeCount/$milkCount/$totalPrice"
+                                    //"cart/$coffeeCount/$milkCount/$totalPrice"
+                                    "cart"
                                 )
                             }
                         )
@@ -124,19 +125,23 @@ fun ShoppingCartScreen(
                 style = MaterialTheme.typography.headlineLarge
             )
             CoffeeItem(
+                price = coffeePrice,
                 coffeeCount = coffeeCount,
                 onCoffeeCountChange = { newCount ->
                     cartViewModel.changeCoffeeCount(newCount)
                 })
             MilkItem(
+                price = milkPrice,
                 milkCount = milkCount,
                 onMilkCountChange = { newCount ->
                     cartViewModel.changeMilkCount(newCount)
                 })
             Text("Ostoskorin välisumma %.2f €".format(subTotal))
 
-            DeliverySelector(onDeliveryPriceChange = { newPrice ->
-                cartViewModel.changeDeliveryPrice(newPrice)
+            DeliverySelector(
+                selectedText = cartViewModel.selectedDelivery,
+                onDeliveryChange = { option ->
+                cartViewModel.changeDelivery(option)
             }
             )
             Text("Toimitus: %.2f €".format(cartViewModel.deliveryPrice))
@@ -149,10 +154,13 @@ fun ShoppingCartScreen(
                 Text("Tyhjennä ostoskori")
             }
             CalculateTotal(
-                subTotal = subTotal,
-                deliveryPrice = deliveryPrice,
-                onResultChange = { newResult ->
-                    totalPrice = newResult
+                //subTotal = subTotal,
+                //deliveryPrice = deliveryPrice,
+                //onResultChange = { newResult ->
+                 //   totalPrice = newResult
+            //}
+                onCalculate = {
+                    cartViewModel.calculateTotal()
                 }
             )
             Text(
@@ -160,10 +168,20 @@ fun ShoppingCartScreen(
                 style = MaterialTheme.typography.titleLarge
             )
             Button(
-                onClick = { navController.navigate("cart/$coffeeCount/$milkCount/$totalPrice") }
-            ) {
+                onClick = { navController.navigate(
+                    //"cart/$coffeeCount/$milkCount/$totalPrice") }
+                    "cart")}
+                ) {
                 Text("Katso ostoskoria")
             }
+            Button(
+                onClick = {
+                    cartViewModel.loadProducts()
+                }
+            ) {
+                Text("Load products")
+            }
+            Text(cartViewModel.productInfo)
         }
     }
 }
